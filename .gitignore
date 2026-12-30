@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+
+# Escaneos originales del caso. El repositorio es público y la página solo usa src/modelos/caso.bin
+/src/app/3d models/
+*.stl

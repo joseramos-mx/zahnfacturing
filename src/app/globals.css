@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-negro: #000000;
+  --color-blanco: #ffffff;
+  --color-tarjeta: #161a1f;
+  --color-marcada: #1d2126;
+  --color-borde: #3c4148;
+  --color-secundario: #a8acb2;
+  --color-marca: #1975f9;
+  --color-accion: #005fdb;
+  --color-enlace: #77acff;
+  --color-profundo: #071528;
+  --color-terminado: #34c759;
+  --color-doctor: #f5a623;
+  --color-claro: #f7faff;
+
+  --radius-*: initial;
+  --radius-control: 8px;
+  --radius-tarjeta: 12px;
+  --radius-contenedor: 16px;
+  --radius-foto: 40px;
+
+  --font-sans: var(--fuente), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-negro);
+    color: var(--color-blanco);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: clamp(17px, 11.5px + 0.38vw, 26px);
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-enlace);
+    outline-offset: 3px;
+  }
+}
+
+/* Filo de luz de 1 px arriba */
+@utility filo {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+/* Velo blanco al 4%, desenfoque y un filo de luz arriba */
+@utility vidrio {
+  background-image: linear-gradient(rgb(255 255 255 / 4%), rgb(255 255 255 / 4%));
+  backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+/* La foto se desvanece sola hacia el fondo negro. Con una capa oscura encima
+   quedaba una línea en las esquinas redondeadas. */
+@utility desvanecido {
+  mask-image: linear-gradient(to top, transparent 3%, rgb(0 0 0 / 50%) 35%, #000 62%);
+  @variant lg {
+    mask-image: linear-gradient(to top, transparent 6%, rgb(0 0 0 / 35%) 42%, rgb(0 0 0 / 55%) 55%, #000 74%);
+  }
+}
+
+@utility halo {
+  background: radial-gradient(closest-side, rgb(25 117 249 / 30%), transparent);
+}
+
+@utility entrada {
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms ease-out;
+}
+
+/* La clase la pone Entrada.tsx, así que sin JavaScript nada queda oculto */
+.por-entrar {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+  .por-entrar {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Lenguaje de patrón: de los datos a la corona ---------- */
+
+@theme {
+  --color-azul: #0075f4;
+  --color-elevada: #161616;
+  --color-linea: #2a2a2a;
+}
+
+@theme inline {
+  --font-titular: var(--fuente-titular), system-ui, sans-serif;
+  --font-mono: var(--fuente-mono), ui-monospace, monospace;
+}
+
+.portada-patron,
+.reticula {
+  container-type: inline-size;
+}
+
+/* El patrón cuenta sus celdas desde la derecha. El sobrante se suma al margen
+   para que el texto empiece justo en una línea de la retícula. */
+.margen-celda {
+  padding-inline: 16px;
+  padding-left: calc(16px + mod(100cqw, 16px));
+  @variant xl {
+    padding-inline: 48px;
+    padding-left: calc(48px + mod(100cqw, 24px));
+  }
+}
+
+/* Con JavaScript y movimiento, el cuadro fijo espera al canvas para no
+   parpadear. Si el canvas no llega, aparece solo a los 3 s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-patron-fijo] {
+    animation: patron-respaldo 3s step-end;
+  }
+}
+@keyframes patron-respaldo {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Panel azul de la portada. --celda es el lado de cada punto. */
+.panel-luz {
+  --celda: 3px;
+  background:
+    url("../imagenes/orilla-y.png") 0 0 / calc(8 * var(--celda)) calc(24 * var(--celda)) repeat-x,
+    linear-gradient(var(--color-azul), var(--color-azul)) 0 calc(24 * var(--celda)) no-repeat;
+  image-rendering: pixelated;
+  @variant md {
+    --celda: 4px;
+  }
+  @variant xl {
+    --celda: 5px;
+    background:
+      url("../imagenes/orilla-x.png") 0 0 / calc(24 * var(--celda)) calc(8 * var(--celda)) repeat-y,
+      linear-gradient(var(--color-azul), var(--color-azul)) calc(24 * var(--celda)) 0 no-repeat;
+  }
+}
+@media (min-width: 80rem) and (min-height: 1000px) {
+  .panel-luz {
+    --celda: 6px;
+  }
+}
+.diente-luz {
+  position: absolute;
+  max-width: none;
+  width: calc(99 * var(--celda));
+  height: calc(200 * var(--celda));
+  image-rendering: pixelated;
+}
+
+@property --avance {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.boton-pixel:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Orilla de píxeles de 8 px que avanza en cuatro pasos */
+.boton-pixel .relleno {
+  --a: calc(var(--avance) * 1.2 - 24px);
+  clip-path: polygon(
+    0 0,
+    var(--a) 0, var(--a) 8px,
+    calc(var(--a) + 16px) 8px, calc(var(--a) + 16px) 16px,
+    calc(var(--a) + 8px) 16px, calc(var(--a) + 8px) 24px,
+    calc(var(--a) + 24px) 24px, calc(var(--a) + 24px) 32px,
+    calc(var(--a) + 8px) 32px, calc(var(--a) + 8px) 40px,
+    calc(var(--a) + 16px) 40px, calc(var(--a) + 16px) 48px,
+    var(--a) 48px, var(--a) 100%,
+    0 100%
+  );
+  transition: --avance 160ms steps(4, end);
+}
+@media (hover: hover) {
+  .boton-pixel:hover .relleno {
+    --avance: 100%;
+  }
+}
+
+/* La página usa todo el ancho, con una línea fina a cada lado desde tableta */
+/* Los textos crecen con la pantalla a partir de 1440 px */
+@utility texto-portada {
+  font-size: clamp(64px, min(4.4vw, 9svh), 168px);
+}
+@utility texto-seccion {
+  font-size: clamp(48px, min(3.2vw, 6.5svh), 112px);
+}
+@utility texto-paso {
+  font-size: clamp(32px, min(2vw, 4svh), 64px);
+}
+
+@utility marco {
+  margin-inline: auto;
+  @variant md {
+    width: calc(100% - 4rem);
+    border-inline: 1px solid var(--color-linea);
+  }
+}
+
+/* ---------- Cómo funciona ----------
+   Sin JavaScript, sin WebGL, con movimiento reducido o en pantallas muy bajas
+   se ve una lista normal con un dibujo fijo por paso. */
+.lista-pasos {
+  display: grid;
+  gap: 1px;
+  margin-top: 40px;
+  border-top: 1px solid var(--color-linea);
+  background: var(--color-linea);
+  @variant md {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.lista-pasos > li {
+  padding: 32px 24px;
+  background: var(--color-negro);
+  @variant md {
+    padding: 40px;
+  }
+}
+.escena-caso {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  [data-pasos]:not([data-fijo]) {
+    height: 380svh;
+
+    [data-escena] {
+      position: sticky;
+      top: 0;
+      display: grid;
+      height: 100svh;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      @variant xl {
+        grid-template: minmax(0, 1fr) / 2fr 3fr;
+      }
+    }
+    .escena-texto {
+      display: contents;
+      @variant xl {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-right: 1px solid var(--color-linea);
+      }
+    }
+    .escena-caso {
+      position: relative;
+      display: block;
+      grid-row: 2;
+      @variant xl {
+        grid-area: 1 / 2;
+      }
+    }
+    .paso-fijo {
+      display: none;
+    }
+    .lista-pasos {
+      grid-template-columns: 1fr;
+      margin: 0;
+      grid-row: 3;
+      /* Deja libre el botón fijo del celular */
+      padding-bottom: 88px;
+      background: none;
+      @variant md {
+        padding-bottom: 0;
+      }
+    }
+    .lista-pasos > li {
+      position: relative;
+      grid-area: 1 / 1;
+      visibility: hidden;
+      background: none;
+      padding-block: 24px;
+      @variant xl {
+        grid-area: auto;
+        visibility: visible;
+        padding: 24px 40px;
+      }
+    }
+    .lista-pasos > li[data-activo] {
+      visibility: visible;
+    }
+    /* En escritorio se ven los cuatro y el que toca queda en blanco con su línea azul */
+    @variant xl {
+      .lista-pasos > li + li {
+        border-top: 1px solid var(--color-linea);
+      }
+      .lista-pasos > li:not([data-activo]) h3 {
+        color: var(--color-secundario);
+      }
+      .lista-pasos > li:not([data-activo]) p {
+        display: none;
+      }
+      .lista-pasos > li[data-activo]::before {
+        content: "";
+        position: absolute;
+        inset: -1px auto -1px -1px;
+        width: 3px;
+        background: var(--color-azul);
+      }
+    }
+  }
+}
