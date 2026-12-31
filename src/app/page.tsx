@@ -2,13 +2,13 @@ import { BotonFijo } from "@/componentes/BotonFijo";
 import { Desplazamiento } from "@/componentes/Desplazamiento";
 import { Medicion } from "@/componentes/Medicion";
 import { ComoFunciona } from "@/componentes/patron/ComoFunciona";
-import { PortadaPuntos } from "@/componentes/patron/PortadaPuntos";
+import { PortadaPorcelana } from "@/componentes/patron/PortadaPorcelana";
 import { PreciosPuntos } from "@/componentes/patron/PreciosPuntos";
 
 export default function Pagina() {
   return (
     <main>
-      <PortadaPuntos />
+      <PortadaPorcelana />
       {/* Aquí van las secciones 2 y 3 */}
       <ComoFunciona />
       {/* Aquí va la sección 5 */}

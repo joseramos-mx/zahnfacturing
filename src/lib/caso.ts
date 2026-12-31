@@ -1,6 +1,8 @@
 /* Dibuja el caso en 3D con WebGL, sin librerías. Cerámica lisa sobre negro y azul
    solo para lo que cambia en cada paso. */
 
+import { programa } from "./gl";
+
 type Vista = [giro: number, altura: number, medioAncho: number, medioAlto: number, x: number, y: number, z: number];
 
 // Cámara en cada momento. El origen es el centro de la corona ya colocada.
@@ -103,26 +105,7 @@ export async function crearCaso(canvas: HTMLCanvasElement, url: string) {
   if (!respuesta.ok) throw new Error("no cargó el caso");
   const datos = await respuesta.arrayBuffer();
 
-  const programa = (v: string, f: string) => {
-    const p = gl.createProgram();
-    for (const [tipo, codigo] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) {
-      const s = gl.createShader(tipo)!;
-      gl.shaderSource(s, codigo);
-      gl.compileShader(s);
-      gl.attachShader(p, s);
-    }
-    gl.bindAttribLocation(p, 0, "a_pos");
-    gl.bindAttribLocation(p, 1, "a_normal");
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "shader");
-    const u: Record<string, WebGLUniformLocation> = {};
-    for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
-      const { name } = gl.getActiveUniform(p, i)!;
-      u[name] = gl.getUniformLocation(p, name)!;
-    }
-    return { p, u };
-  };
-  const escena = programa(VERTICE, FRAGMENTO);
+  const escena = programa(gl, VERTICE, FRAGMENTO);
 
   const subir = (tipo: number, contenido: BufferSource) => {
     const b = gl.createBuffer();

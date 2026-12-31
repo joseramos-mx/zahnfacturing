@@ -142,3 +142,14 @@ const linea = Buffer.from(new Float32Array(margen.flat()).buffer);
 const bin = Buffer.concat([cabeza, linea, a.V, c.V, a.I, c.I]);
 fs.writeFileSync(new URL("../src/modelos/caso.bin", import.meta.url), bin);
 console.log({ arcada: [a.n, a.I.length / 6], corona: [c.n, c.I.length / 6], kb: Math.round(bin.length / 1024) });
+
+// La misma corona con más detalle y sola, para la portada
+const g = empacar(corona, 14000);
+fs.writeFileSync(new URL("../src/modelos/corona.bin", import.meta.url), Buffer.concat([Buffer.from(new Uint32Array([g.n, g.I.length / 2]).buffer), g.V, g.I]));
+console.log({ portada: [g.n, g.I.length / 6], kb: Math.round((g.V.length + g.I.length) / 1024) });
+
+// Puntos altos de la cara oclusal, para elegir los contactos de lib/porcelana.ts
+if (process.argv.includes("--contactos")) {
+  const altos = corona.P.filter((p) => p[2] > 0.6 && !corona.P.some((q) => q[2] > p[2] && Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.7));
+  console.log(altos.map((p) => p.map((x) => +x.toFixed(2))));
+}

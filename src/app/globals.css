@@ -163,38 +163,8 @@
   image-rendering: pixelated;
 }
 
-@property --avance {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
 
-.boton-pixel:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
 
-/* Orilla de píxeles de 8 px que avanza en cuatro pasos */
-.boton-pixel .relleno {
-  --a: calc(var(--avance) * 1.2 - 24px);
-  clip-path: polygon(
-    0 0,
-    var(--a) 0, var(--a) 8px,
-    calc(var(--a) + 16px) 8px, calc(var(--a) + 16px) 16px,
-    calc(var(--a) + 8px) 16px, calc(var(--a) + 8px) 24px,
-    calc(var(--a) + 24px) 24px, calc(var(--a) + 24px) 32px,
-    calc(var(--a) + 8px) 32px, calc(var(--a) + 8px) 40px,
-    calc(var(--a) + 16px) 40px, calc(var(--a) + 16px) 48px,
-    var(--a) 48px, var(--a) 100%,
-    0 100%
-  );
-  transition: --avance 160ms steps(4, end);
-}
-@media (hover: hover) {
-  .boton-pixel:hover .relleno {
-    --avance: 100%;
-  }
-}
 
 /* La página usa todo el ancho, con una línea fina a cada lado desde tableta */
 /* Los textos crecen con la pantalla a partir de 1440 px */
@@ -320,5 +290,30 @@
         background: var(--color-azul);
       }
     }
+  }
+}
+
+/* ---------- Portada de porcelana ---------- */
+@utility texto-porcelana {
+  font-size: clamp(46px, min(3.6vw, 7svh), 136px);
+}
+/* La corona se sale de la pantalla a propósito, por la derecha y por abajo */
+.corona-porcelana {
+  width: 118vw;
+  left: -9vw;
+  bottom: calc(-118vw + 262px);
+  @variant md {
+    width: 92vw;
+    left: 14vw;
+    bottom: calc(-92vw + 560px);
+  }
+  @variant xl {
+    --lado: max(min(58vw, 116svh), 98svh);
+    width: var(--lado);
+    left: auto;
+    right: calc(var(--lado) * -0.06);
+    top: 50%;
+    bottom: auto;
+    translate: 0 -41%;
   }
 }
