@@ -95,6 +95,8 @@
 
 @theme {
   --color-azul: #0075f4;
+  --color-porcelana: #ebebe7;
+  --color-tinta: #44474d;
   --color-elevada: #161616;
   --color-linea: #2a2a2a;
 }
@@ -189,131 +191,525 @@
 /* ---------- Cómo funciona ----------
    Sin JavaScript, sin WebGL, con movimiento reducido o en pantallas muy bajas
    se ve una lista normal con un dibujo fijo por paso. */
+.fondo-claro :focus-visible {
+  outline-color: var(--color-negro);
+}
+.pasos-cabeza {
+  min-height: 68px;
+}
 .lista-pasos {
   display: grid;
-  gap: 1px;
-  margin-top: 40px;
-  border-top: 1px solid var(--color-linea);
-  background: var(--color-linea);
+  gap: 64px 32px;
+  padding: 32px 20px 64px;
+  text-align: center;
   @variant md {
     grid-template-columns: 1fr 1fr;
   }
 }
-.lista-pasos > li {
-  padding: 32px 24px;
-  background: var(--color-negro);
-  @variant md {
-    padding: 40px;
-  }
+.paso-titulo {
+  font-size: min(10vw, 48px);
+  line-height: 1;
 }
-.escena-caso {
+.paso-texto {
+  max-width: 32em;
+  margin: 12px auto 0;
+  font-size: 15px;
+}
+.escena-caso,
+.pasos-menu {
   display: none;
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
   [data-pasos]:not([data-fijo]) {
-    height: 380svh;
+    --letra: min(12vw, 86px);
+    /* Cada paso dura una pantalla y media de scroll */
+    height: 700svh;
+    @variant lg {
+      --letra: min(12svh, max(86px, 4vw));
+    }
 
     [data-escena] {
       position: sticky;
       top: 0;
-      display: grid;
       height: 100svh;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      @variant xl {
-        grid-template: minmax(0, 1fr) / 2fr 3fr;
-      }
+      overflow: hidden;
     }
-    .escena-texto {
-      display: contents;
-      @variant xl {
-        grid-area: 1 / 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        border-right: 1px solid var(--color-linea);
-      }
-    }
-    .escena-caso {
+    .pasos-cabeza {
       position: relative;
-      display: block;
-      grid-row: 2;
-      @variant xl {
-        grid-area: 1 / 2;
+      z-index: 3;
+    }
+    .pasos-menu {
+      display: flex;
+    }
+    /* En celular cada paso es una rayita */
+    .pasos-menu button {
+      display: flex;
+      align-items: center;
+      min-width: 28px;
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--color-tinta);
+      text-underline-offset: 6px;
+      @variant max-md {
+        padding-inline: 3px;
       }
     }
+    .pasos-menu button::before {
+      content: "";
+      width: 100%;
+      height: 2px;
+      border-radius: 1px;
+      background: rgb(0 0 0 / 22%);
+      transition: background-color 250ms;
+      @variant md {
+        content: none;
+      }
+    }
+    .pasos-menu button[data-activo]::before {
+      background: var(--color-negro);
+    }
+    .pasos-menu button:hover,
+    .pasos-menu button[data-activo] {
+      color: var(--color-negro);
+    }
+    @variant md {
+      .pasos-menu button[data-activo] {
+        text-decoration: underline;
+      }
+    }
+
     .paso-fijo {
       display: none;
     }
     .lista-pasos {
-      grid-template-columns: 1fr;
-      margin: 0;
-      grid-row: 3;
+      display: block;
+      padding: 0;
+    }
+    .paso-titulo,
+    .paso-texto {
+      position: absolute;
+      inset-inline: 20px;
+      opacity: 0;
+      transition:
+        opacity 350ms,
+        transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .paso-titulo {
+      top: 19svh;
+      @variant lg {
+        top: 14svh;
+      }
+      font-size: var(--letra);
+      transform: translateY(0.35em);
+    }
+    .paso-texto {
+      z-index: 2;
       /* Deja libre el botón fijo del celular */
-      padding-bottom: 88px;
-      background: none;
+      bottom: 104px;
+      margin: 0 auto;
+      transform: translateY(8px);
       @variant md {
-        padding-bottom: 0;
+        bottom: 8svh;
       }
     }
-    .lista-pasos > li {
-      position: relative;
-      grid-area: 1 / 1;
-      visibility: hidden;
-      background: none;
-      padding-block: 24px;
-      @variant xl {
-        grid-area: auto;
-        visibility: visible;
-        padding: 24px 40px;
-      }
+    [data-activo] > .paso-titulo,
+    [data-activo] > .paso-texto {
+      opacity: 1;
+      transform: none;
     }
-    .lista-pasos > li[data-activo] {
-      visibility: visible;
-    }
-    /* En escritorio se ven los cuatro y el que toca queda en blanco con su línea azul */
-    @variant xl {
-      .lista-pasos > li + li {
-        border-top: 1px solid var(--color-linea);
+    .escena-caso {
+      position: absolute;
+      z-index: 1;
+      display: block;
+      inset: calc(19svh + var(--letra) * 0.4) 0 calc(104px + 4em);
+      pointer-events: none;
+      @variant md {
+        bottom: calc(8svh + 3em);
       }
-      .lista-pasos > li:not([data-activo]) h3 {
-        color: var(--color-secundario);
-      }
-      .lista-pasos > li:not([data-activo]) p {
-        display: none;
-      }
-      .lista-pasos > li[data-activo]::before {
-        content: "";
-        position: absolute;
-        inset: -1px auto -1px -1px;
-        width: 3px;
-        background: var(--color-azul);
+      @variant lg {
+        top: calc(14svh + var(--letra) * 0.4);
       }
     }
   }
 }
 
-/* ---------- Portada de porcelana ---------- */
-@utility texto-porcelana {
-  font-size: clamp(46px, min(3.6vw, 7svh), 136px);
-}
-/* La corona se sale de la pantalla a propósito, por la derecha y por abajo */
-.corona-porcelana {
-  width: 118vw;
-  left: -9vw;
-  bottom: calc(-118vw + 262px);
-  @variant md {
-    width: 92vw;
-    left: 14vw;
-    bottom: calc(-92vw + 560px);
+/* ---------- Descarga de la lista de precios ---------- */
+.descarga {
+  --hoja: min(84vw, 560px);
+  @variant lg {
+    --hoja: min(38vw, 76svh);
+    display: grid;
+    align-items: center;
   }
-  @variant xl {
-    --lado: max(min(58vw, 116svh), 98svh);
-    width: var(--lado);
-    left: auto;
-    right: calc(var(--lado) * -0.06);
-    top: 50%;
-    bottom: auto;
-    translate: 0 -41%;
+}
+.descarga-frase {
+  font-size: min(10vw, 72px);
+  line-height: 1;
+  white-space: nowrap;
+  @variant lg {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--hoja) + 5vw);
+    font-size: min((46vw - var(--hoja) / 2 - 2.5vw) / 4.6, 12svh, max(86px, 4vw));
+  }
+}
+.descarga-frase > span:first-child {
+  @variant lg {
+    text-align: right;
+  }
+}
+.descarga-frase > span:last-child {
+  @variant lg {
+    text-align: left;
+  }
+}
+/* En celular la hoja tapa la parte baja de la frase */
+.descarga-hoja {
+  position: relative;
+  display: block;
+  width: var(--hoja);
+  margin: calc(min(10vw, 72px) * -0.12) auto 0;
+  border-radius: 6px;
+  overflow: hidden;
+  rotate: -3deg;
+  box-shadow:
+    0 2px 6px rgb(28 36 44 / 12%),
+    0 30px 60px -20px rgb(28 36 44 / 35%);
+  transition:
+    rotate 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  @variant lg {
+    grid-area: 1 / 1;
+    margin: 0 auto;
+  }
+}
+@media (hover: hover) {
+  .fondo-claro:has([data-descarga]:hover) .descarga-hoja {
+    rotate: 0deg;
+    translate: 0 -10px;
+  }
+}
+
+/* ---------- Portada: nada en tu camino ----------
+   --lado es el cuadro de la corona, que ocupa cerca de tres cuartos de él. */
+.portada-camino {
+  --lado: min(104vw, 60svh);
+  --letra: min(8.6vw, 72px);
+  --texto: 15px;
+  min-height: 100svh;
+  padding-bottom: 32px;
+  @variant lg {
+    --lado: min(36vw, 62svh);
+    --hueco: calc(var(--lado) * 0.33 + 1.6vw);
+    --letra: min((45.5vw - var(--hueco)) / 5.3, 12svh, max(86px, 4vw));
+    --texto: clamp(13px, 1.85svh, 15.5px);
+    height: max(600px, 100svh);
+    padding-bottom: 0;
+  }
+}
+:where(.portada-camino) :focus-visible {
+  outline-color: var(--color-negro);
+}
+.camino-escena {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: max(12px, 2svh);
+  @variant lg {
+    min-height: 0;
+    padding: 0;
+  }
+}
+.camino-frase {
+  font-size: var(--letra);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  @variant lg {
+    position: absolute;
+    inset: 44% 0 auto;
+    perspective: 900px;
+  }
+}
+.camino-mitad,
+.camino-mitad > span {
+  display: inline-block;
+}
+/* Tapa la parte baja de la frase y se pierde en el fondo */
+.camino-corona {
+  position: relative;
+  width: var(--lado);
+  aspect-ratio: 1;
+  margin: calc(var(--lado) * -0.09 - var(--letra) * 0.22) auto 0;
+  mask-image: linear-gradient(#000 50%, transparent 88%);
+  @variant lg {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - var(--lado) * 0.47);
+    margin: 0 0 0 calc(var(--lado) / -2);
+  }
+}
+.camino-texto {
+  margin-top: calc(var(--lado) * -0.2);
+  @variant lg {
+    margin-top: -3rem;
+    padding-block: 3rem max(2rem, 8svh);
+    background: linear-gradient(transparent, var(--color-porcelana) 3rem);
+  }
+}
+@media (min-width: 64rem) {
+  .camino-mitad {
+    position: absolute;
+    top: 0;
+  }
+  .camino-izq {
+    right: calc(50% + var(--hueco));
+  }
+  .camino-der {
+    left: calc(50% + var(--hueco));
+  }
+  /* Las dos mitades se inclinan un poco con el cursor */
+  .camino-izq > span {
+    transform-origin: 100% 50%;
+    transform: rotateY(calc(14deg + var(--px, 0) * 6deg)) rotateZ(-1.2deg);
+  }
+  .camino-der > span {
+    transform-origin: 0 50%;
+    transform: rotateY(calc(-14deg + var(--px, 0) * 6deg)) rotateZ(1.2deg);
+  }
+}
+/* La frase completa va centrada, así que su corte queda a la izquierda del centro
+   por la mitad de lo que "tu camino" mide de más (--corte) */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .portada-camino {
+    --corte: calc(var(--letra) * 0.66);
+    --espacio: calc(var(--letra) * 0.13);
+    --sube: calc(var(--lado) * -0.2);
+  }
+  .camino-mitad {
+    animation: camino-abre 1.3s cubic-bezier(0.7, 0, 0.15, 1) 0.7s backwards;
+  }
+  .camino-izq {
+    --junta: calc(var(--hueco) - var(--corte) - var(--espacio));
+  }
+  .camino-der {
+    --junta: calc(var(--espacio) - var(--hueco) - var(--corte));
+  }
+  .camino-mitad > span {
+    animation: camino-inclina 1.3s cubic-bezier(0.7, 0, 0.15, 1) 0.7s backwards;
+  }
+  .camino-corona {
+    animation: camino-sube 1.3s cubic-bezier(0.7, 0, 0.15, 1) 0.7s backwards;
+  }
+}
+@keyframes camino-abre {
+  from {
+    transform: translate(var(--junta), var(--sube));
+  }
+}
+@keyframes camino-inclina {
+  from {
+    transform: none;
+  }
+}
+@keyframes camino-sube {
+  from {
+    transform: translateY(22%);
+  }
+}
+
+/* Cielo con nubes y horizonte claro, como en Split Gap Hero */
+.camino-cielo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#3f9fd3, #7cc5e8 34%, #d6eef7 58%);
+}
+.camino-nube {
+  position: absolute;
+  left: 0;
+  max-width: none;
+  height: auto;
+  animation: camino-nube linear infinite;
+}
+.camino-campo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    max(80vw, 120svh) 110% at 50% 150%,
+    var(--color-porcelana) calc(100% - 1px),
+    rgb(255 255 255 / 55%) 100%,
+    transparent 106%
+  );
+}
+/* Grano de película, más cargado hacia el horizonte */
+.camino-cielo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../imagenes/grano.png") 0 0 / 256px;
+  opacity: 0.42;
+  mask-image: linear-gradient(rgb(0 0 0 / 35%), #000 45%, transparent 78%);
+}
+@keyframes camino-nube {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .camino-nube {
+    animation-play-state: paused;
+  }
+}
+
+
+/* Mancha azul de aerógrafo detrás del folleto. Va a tamaño real para no emborronar el grano. */
+.halo-grano {
+  position: relative;
+  isolation: isolate;
+}
+.halo-grano::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 1100px;
+  height: 600px;
+  translate: -50% -50%;
+  background: url("../imagenes/halo-chico.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+  @variant max-md {
+    top: 58%;
+    width: 550px;
+    height: 380px;
+  }
+}
+.halo-grano ~ * {
+  position: relative;
+}
+
+/* ---------- RMS y Mileo ---------- */
+.mileo-panel {
+  position: relative;
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--color-negro);
+  @variant md {
+    border-radius: 40px;
+  }
+}
+.mileo-panel :focus-visible {
+  outline-color: var(--color-blanco);
+}
+.mileo-luz {
+  position: absolute;
+  bottom: 0;
+  width: max(38%, 180px);
+  max-width: none;
+  height: min(88%, 1100px);
+}
+/* El título se queda fijo y la pantalla sube por encima hasta taparlo */
+.mileo-cabeza {
+  position: absolute;
+  inset: 0;
+  padding-block: 64px var(--pie);
+  @variant md {
+    padding-top: 14svh;
+  }
+}
+.mileo-texto {
+  position: sticky;
+  top: 64px;
+  @variant md {
+    top: 14svh;
+  }
+}
+/* Con teclado, el botón vuelve a quedar encima */
+.mileo-cabeza:has(:focus-visible) {
+  z-index: 1;
+}
+.mileo-frase {
+  font-size: min(12vw, 86px);
+  line-height: 1;
+  white-space: nowrap;
+  @variant lg {
+    font-size: min(12svh, max(86px, 4vw));
+  }
+}
+.mileo-por {
+  margin-inline: 0.08em;
+  color: var(--color-azul);
+}
+.mileo-panel {
+  --pie: 40px;
+  padding-block: max(400px, 62svh) var(--pie);
+  @variant md {
+    --pie: 11svh;
+    padding-top: max(14svh + 330px, 64svh);
+  }
+}
+.mileo-escena {
+  position: relative;
+  perspective: 1600px;
+  pointer-events: none;
+}
+/* Marco translúcido como de tableta */
+.mileo-pantalla {
+  width: 800px;
+  margin-left: 20px;
+  padding: 8px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 18%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+  @variant md {
+    width: min(86%, 132svh);
+    margin-inline: auto;
+    padding: 12px;
+    border-radius: 26px;
+  }
+}
+.mileo-pantalla img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  border-radius: 13px;
+}
+/* En computadora la pantalla llega recostada y se endereza. En celular se recorre
+   de izquierda a derecha para alcanzar a verla toda. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mileo-escena {
+      view-timeline: --mileo block;
+    }
+    .mileo-pantalla {
+      animation: mileo-recorre linear both;
+      animation-timeline: --mileo;
+      animation-range: contain 0% contain 30%;
+      @variant md {
+        transform-origin: 50% 0;
+        animation-name: mileo-endereza;
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+}
+@keyframes mileo-endereza {
+  from {
+    transform: rotateX(20deg) scale(0.94);
+  }
+}
+@keyframes mileo-recorre {
+  to {
+    /* El panel deja 12px a cada lado y la pantalla 20px */
+    transform: translateX(calc(100vw - 24px - 40px - 800px));
   }
 }

@@ -14,24 +14,30 @@ const PASOS: { titulo: string; texto: ReactNode; imagen: StaticImageData }[] = [
   { titulo: "Recibes", imagen: entrega, texto: <>Te llega lista para colocar en <Falta /></> },
 ];
 
+/* Cada paso se arma como la portada: la palabra atrás y la pieza en 3D encima */
 export function ComoFunciona() {
   return (
-    <section aria-labelledby="como-funciona" data-pasos className="border-b border-linea bg-negro font-titular">
-      <div data-escena className="marco">
-        <div className="escena-texto">
-          <h2 id="como-funciona" className="px-6 pt-10 text-[32px] leading-[1.05] tracking-[-0.03em] md:px-10 md:pt-14 md:text-[48px] xl:texto-seccion">
-            Cómo funciona
-          </h2>
-          <ol className="lista-pasos">
-            {PASOS.map(({ titulo, texto, imagen }, i) => (
-              <li key={titulo} data-paso data-activo={i === 0 ? "" : undefined}>
-                <Image src={imagen} alt="" unoptimized className="paso-fijo mb-6 h-auto w-full max-w-[390px]" />
-                <h3 className="text-[24px] leading-[1.15] tracking-[-0.02em] md:text-[32px] xl:texto-paso">{titulo}</h3>
-                <p className="mt-2 max-w-[34ch] text-secundario">{texto}</p>
-              </li>
+    <section aria-labelledby="como-funciona" data-pasos className="fondo-claro bg-porcelana text-negro">
+      <div data-escena>
+        <div className="pasos-cabeza flex items-center justify-between px-5 md:px-10 lg:px-[4.8vw]">
+          <h2 id="como-funciona" className="font-titular text-[24px] leading-none md:text-[28px]">Cómo funciona</h2>
+          <div className="pasos-menu text-[13px] md:gap-[30px]">
+            {PASOS.map(({ titulo }, i) => (
+              <button key={titulo} type="button" data-ir={i} data-activo={i === 0 ? "" : undefined} aria-label={`Ver el paso ${i + 1}, ${titulo}`}>
+                <span className="max-md:hidden">{titulo}</span>
+              </button>
             ))}
-          </ol>
+          </div>
         </div>
+        <ol className="lista-pasos">
+          {PASOS.map(({ titulo, texto, imagen }, i) => (
+            <li key={titulo} data-paso data-activo={i === 0 ? "" : undefined}>
+              <Image src={imagen} alt="" unoptimized className="paso-fijo mx-auto h-auto w-full max-w-[390px]" />
+              <h3 className="paso-titulo font-titular font-light uppercase">{titulo}</h3>
+              <p className="paso-texto text-balance">{texto}</p>
+            </li>
+          ))}
+        </ol>
         <div aria-hidden="true" className="escena-caso">
           <Caso3D />
         </div>

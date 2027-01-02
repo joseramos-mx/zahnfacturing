@@ -6,9 +6,10 @@ const TIPOS = {
   mandar: { href: WHATSAPP_MANDAR, texto: "Mandar mi escaneo", clase: "border border-blanco/40 text-blanco hover:border-blanco" },
 };
 
-export function BotonPixel({ tipo, lugar }: { tipo: keyof typeof TIPOS; lugar: string }) {
+export function BotonPixel({ tipo, lugar, claro }: { tipo: keyof typeof TIPOS; lugar: string; claro?: boolean }) {
   const { href, texto, clase } = TIPOS[tipo];
-  const icono = tipo === "agendar" && <WhatsappLogoIcon aria-hidden="true" size={24} />;
+  const colores = claro && tipo === "mandar" ? "border border-negro/55 text-negro hover:border-negro" : clase;
+  const icono = tipo === "agendar" && <WhatsappLogoIcon aria-hidden="true" size={claro ? "1.35em" : 24} />;
   return (
     <a
       href={href}
@@ -16,7 +17,7 @@ export function BotonPixel({ tipo, lugar }: { tipo: keyof typeof TIPOS; lugar: s
       rel="noopener"
       data-whatsapp={tipo}
       data-lugar={lugar}
-      className={`inline-flex h-[max(3.5rem,3.3em)] items-center justify-center gap-2 px-[1.4em] font-medium whitespace-nowrap rounded-full transition-colors duration-200 ${clase}`}
+      className={`inline-flex ${claro ? "h-11 text-[14px]" : "h-[max(3.5rem,3.3em)]"} items-center justify-center gap-2 px-[1.4em] font-medium whitespace-nowrap rounded-full transition-colors duration-200 ${colores}`}
     >
       {icono}
       {texto}

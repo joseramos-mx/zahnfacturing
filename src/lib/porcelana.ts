@@ -1,4 +1,4 @@
-/* Corona de la portada. Toda la pieza se ve en trama azul, como un escaneo, y donde
+/* Corona de la portada. Toda la pieza se ve pintada con grano azul de aerógrafo y donde
    pasa el cursor se descubre la cerámica. Parte de la idea del Dither Veil de React
    Bits, pero sobre el modelo 3D en vez de una foto. */
 
@@ -8,7 +8,7 @@ export type Punto = [number, number, number];
 /** Zona descubierta: dónde está en la corona y qué tanto, de 0 a 1 */
 export type Huella = [...Punto, number];
 
-const MAX = 32;
+const MAX = 48;
 const AZUL = "vec3(0.0, 0.459, 0.957)";
 
 const VERTICE = `
@@ -27,8 +27,7 @@ const COMUN = `
 precision highp float;
 uniform float u_celda;
 varying vec3 v_normal, v_pos, v_q; varying float v_luz;
-float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
-float bayer(vec2 a) { return bayer2(a * 0.25) * 0.0625 + bayer2(a * 0.5) * 0.25 + bayer2(a) + 0.0078; }
+float grano(vec2 a) { vec3 p = fract(vec3(a.xyx) * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
 `;
 
 const LUZ = `
@@ -50,40 +49,43 @@ vec3 ceramica() {
   // Media lambert: la sombra nunca llega a negro, como en la porcelana
   float difusa = pow(0.5 + 0.5 * d, 1.7);
   float hueco = mix(0.42, 1.0, v_luz);
-  vec3 sombra = vec3(0.17, 0.19, 0.23), clara = vec3(0.965, 0.972, 0.98);
+  vec3 sombra = vec3(0.40, 0.45, 0.52), clara = vec3(0.965, 0.972, 0.98);
   vec3 color = mix(sombra, clara, difusa * hueco) * mix(0.8, 1.0, v_luz);
   float fresnel = 0.05 + 0.5 * pow(1.0 - max(0.0, dot(n, ojo)), 4.0);
   float luces = ventana(r, vec3(-0.7, 0.75, 0.6), vec3(0.0, 0.0, 1.0), vec2(0.32, 0.55), 0.13)
               + 0.45 * ventana(r, vec3(0.9, 0.25, 0.5), vec3(0.0, 1.0, 0.0), vec2(0.8, 0.12), 0.08);
   color += luces * v_luz * (0.16 + fresnel);
-  return min(mix(color, vec3(0.6, 0.66, 0.74), 0.35 * fresnel), 1.0);
+  return min(mix(color, vec3(0.93, 0.95, 0.97), 0.35 * fresnel), 1.0);
 }
 `;
 
-// 1. Un pixel por celda: qué tan iluminada está la corona y qué tan descubierta está
+// 1. Un pixel por celda: qué tan clara es la corona y qué tan descubierta está
 const MUESTRA = `${COMUN}${LUZ}
 uniform vec4 u_huella[${MAX}];
 void main() {
-  float claro = smoothstep(0.24, 1.0, ceramica().g);
-  // El contorno se ilumina un poco para que la silueta no se pierda en el fondo
+  float claro = smoothstep(0.42, 0.98, ceramica().g);
+  // El contorno se oscurece un poco para que la silueta no se pierda en el fondo
   float orilla = pow(1.0 - max(0.0, normalize(v_normal).z), 2.5);
   float visto = 0.0;
   for (int i = 0; i < ${MAX}; i++) {
     vec4 h = u_huella[i];
-    if (h.w > 0.0) visto = max(visto, h.w * (1.0 - smoothstep(1.1, 2.7, distance(v_pos, h.xyz))));
+    if (h.w > 0.0) visto = max(visto, h.w * (1.0 - smoothstep(0.1, 1.3, distance(v_pos, h.xyz))));
   }
-  gl_FragColor = vec4(clamp(claro * 0.9 + orilla * 0.3, 0.07, 1.0), visto, 0.0, 1.0);
+  gl_FragColor = vec4(clamp(claro * 0.94 - orilla * 0.45, 0.04, 1.0), visto, 0.0, 1.0);
 }`;
 
-// 2. Los puntos azules de cada celda
+// 2. Aerógrafo azul: los tonos medios se deshacen en puntos y los extremos quedan limpios
 const TRAMA = `${COMUN}
 uniform sampler2D u_muestra; uniform float u_celdas;
 void main() {
   vec2 c = floor(gl_FragCoord.xy / u_celda);
   vec4 m = texture2D(u_muestra, (c + 0.5) / u_celdas);
-  float b = bayer(c);
-  if (m.a < 0.5 || m.g > b || m.r < b) discard;
-  gl_FragColor = vec4(${AZUL}, 1.0);
+  if (m.a < 0.5) discard;
+  float b = grano(c);
+  // Donde se descubre la cerámica los puntos se abren hacia el blanco
+  float t = smoothstep(0.22, 0.78, max(m.r, m.g) + (b - 0.5) * 0.75);
+  // Entre punto y punto va blanco para que la frase de atrás no se vea a través
+  gl_FragColor = vec4(mix(${AZUL}, vec3(0.965, 0.975, 0.985), t), 1.0);
 }`;
 
 // 3. La cerámica, solo en las celdas descubiertas
@@ -91,15 +93,18 @@ const CERAMICA = `${COMUN}${LUZ}
 uniform sampler2D u_muestra; uniform float u_celdas;
 void main() {
   vec2 c = floor(gl_FragCoord.xy / u_celda);
-  if (texture2D(u_muestra, (c + 0.5) / u_celdas).g <= bayer(c)) discard;
-  gl_FragColor = vec4(ceramica(), 1.0);
+  if (texture2D(u_muestra, (c + 0.5) / u_celdas).g <= grano(c)) discard;
+  vec3 color = ceramica();
+  // El mismo grano, apenas, en la sombra de la cerámica
+  float sombra = 1.0 - smoothstep(0.5, 0.95, color.g);
+  gl_FragColor = vec4(mix(color, ${AZUL}, 0.4 * step(grano(c + 71.0), sombra * 0.5)), 1.0);
 }`;
 
 const PLANO = `attribute vec4 a_pos; varying vec3 v_normal, v_pos, v_q; varying float v_luz;
 void main() { v_normal = v_pos = v_q = vec3(0.0); v_luz = 0.0; gl_Position = vec4(a_pos.xy, 0.0, 1.0); }`;
 
-/** Celdas a lo ancho. La imagen fija tiene justo un pixel por celda. */
-const CELDAS = 360;
+/** Celdas a lo ancho. La imagen fija va más chica para que cargue rápido. */
+const CELDAS = 720;
 
 export async function crearCorona(canvas: HTMLCanvasElement, url: string) {
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true });
@@ -159,7 +164,7 @@ export async function crearCorona(canvas: HTMLCanvasElement, url: string) {
     mirar,
     medir() {
       const ancho = canvas.parentElement!.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
-      celda = Math.max(2, Math.round((ancho * dpr) / CELDAS));
+      celda = Math.max(1, Math.round((ancho * dpr) / CELDAS));
       celdas = Math.round((ancho * dpr) / celda);
       canvas.width = canvas.height = celdas * celda;
       canvas.style.width = canvas.style.height = `${canvas.width / dpr}px`;

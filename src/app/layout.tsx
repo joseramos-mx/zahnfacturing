@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Urbanist } from "next/font/google";
 import "./globals.css";
 
 const fuente = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--fuente", display: "swap" });
-const titular = Space_Grotesk({ subsets: ["latin"], variable: "--fuente-titular", display: "swap" });
+const titular = Urbanist({ subsets: ["latin"], variable: "--fuente-titular", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--fuente-mono", weight: "400", display: "swap" });
 
 const titulo = "Zahnfacturing, laboratorio dental digital en Durango";

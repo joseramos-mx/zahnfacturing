@@ -28,7 +28,8 @@ function utmDeLaVisita(): Record<string, string> {
 
 /**
  * Manda clic_whatsapp a dataLayer con el motivo (agendar o mandar), el lugar
- * del botón y los UTM.
+ * del botón y los UTM. Las descargas mandan el evento descarga
+ * y el enlace a Mileo manda clic_mileo.
  */
 export function Medicion() {
   useEffect(() => {
@@ -36,9 +37,21 @@ export function Medicion() {
 
     function alHacerClic(e: MouseEvent) {
       if (e.type === "auxclick" && e.button !== 1) return;
-      const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-whatsapp]");
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-whatsapp], a[data-descarga], a[data-mileo]");
       if (!a) return;
-      (window.dataLayer ??= []).push({ event: "clic_whatsapp", motivo: a.dataset.whatsapp, lugar: a.dataset.lugar, ...utm });
+      const { whatsapp, descarga, mileo, lugar } = a.dataset;
+      const evento = whatsapp
+        ? { event: "clic_whatsapp", motivo: whatsapp }
+        : mileo
+          ? { event: "clic_mileo", destino: mileo }
+          : { event: "descarga", archivo: descarga };
+      // Mileo recibe los mismos UTM con los que llegó la visita
+      if (mileo) {
+        const url = new URL(a.href);
+        for (const [k, v] of Object.entries(utm)) url.searchParams.set(k, v);
+        a.href = url.href;
+      }
+      (window.dataLayer ??= []).push({ ...evento, lugar, ...utm });
     }
     document.addEventListener("click", alHacerClic);
     document.addEventListener("auxclick", alHacerClic);

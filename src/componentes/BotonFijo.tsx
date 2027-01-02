@@ -17,8 +17,8 @@ export function BotonFijo() {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 grid border-t border-linea bg-negro font-titular px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-      <BotonPixel tipo="agendar" lugar="fijo" />
+    <div className="fixed inset-x-0 bottom-0 z-20 grid bg-porcelana/90 text-negro backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+      <BotonPixel tipo="agendar" lugar="fijo" claro />
     </div>
   );
 }
